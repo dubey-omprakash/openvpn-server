@@ -1,21 +1,15 @@
----
-version: "3.5"
-
+# OpenVPN server only, without the web interface. Values come from the file ".env" (copy .env.example first).
 services:
     openvpn:
        container_name: openvpn
-       # If you want to build your own image with docker-compose, uncomment the next line, comment the "image:" line and run "docker-compose build" following by "docker-compose up -d"
-       # build: .
-       image: local/openvpn-server:1.0.0   # build it first with ./build-image.sh
+       image: ghcr.io/dubey-omprakash/openvpn-server:${SERVER_VERSION:?set SERVER_VERSION in .env}
        privileged: true
-       ports: 
-          - "1194:1194/udp"   # openvpn UDP port
-         # - "1194:1194/tcp"   # openvpn TCP port
-         # - "2080:2080/tcp"  # management port. uncomment if you would like to share it with the host
+       ports:
+          - "1194:1194/udp"
        environment:
-           TRUST_SUB: "10.0.70.0/24"
-           GUEST_SUB: "10.0.71.0/24"  
-           HOME_SUB: "192.168.88.0/24"
+           TRUST_SUB: "${TRUST_SUB:-10.0.70.0/24}"
+           GUEST_SUB: "${GUEST_SUB:-10.0.71.0/24}"
+           HOME_SUB: "${HOME_SUB:-192.168.88.0/24}"
        volumes:
            - ./pki:/etc/openvpn/pki
            - ./clients:/etc/openvpn/clients
@@ -28,4 +22,3 @@ services:
        cap_add:
            - NET_ADMIN
        restart: always
-

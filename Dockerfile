@@ -1,7 +1,7 @@
 # Start from a pinned Alpine release (not "latest"), so rebuilds are repeatable
 FROM alpine:3.24
 LABEL maintainer="dubey-omprakash"
-LABEL version="1.0.0"
+LABEL version="1.0.1"
 LABEL org.opencontainers.image.source="https://github.com/dubey-omprakash/openvpn-server"
 LABEL org.opencontainers.image.description="OpenVPN 2.7 server with EasyRSA, 2FA (oathtool) and OpenVPN UI support"
 

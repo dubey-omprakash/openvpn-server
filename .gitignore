@@ -1,2 +1,5 @@
 .DS_Store
 bin/oath-orig.sh
+
+# Local settings and secrets: never commit
+.env

@@ -9,8 +9,8 @@ start_time=$(date +%s)
 printf "\033[1;34mBuilding OpenVPN Server Image.\033[0m\n"
 # Image version is taken from the LABEL in the Dockerfile
 VERSION=$(grep -E '^LABEL version=' Dockerfile | cut -d'"' -f2)
-docker build --force-rm=true -t local/openvpn-server:"$VERSION" -t local/openvpn-server:latest .
-printf "Built local/openvpn-server:%s\n" "$VERSION"
+docker build --force-rm=true -t ghcr.io/dubey-omprakash/openvpn-server:"$VERSION" -t local/openvpn-server:"$VERSION" -t local/openvpn-server:latest .
+printf "Built ghcr.io/dubey-omprakash/openvpn-server:%s (also tagged local/openvpn-server:%s)\n" "$VERSION" "$VERSION"
 
 # Report what is inside the image, so it can be compared with the old one
 printf "\033[1;34mComponent versions in the image:\033[0m\n"
