@@ -1,10 +1,19 @@
-# openvpn-server
+# openvpn-server – OpenVPN 2.7 in Docker with a web interface and 2FA
 
-An OpenVPN 2.7 server in a Docker container, with EasyRSA certificates, optional two-factor authentication (2FA) and a web interface ([openvpn-ui](https://github.com/dubey-omprakash/openvpn-ui)).
+**openvpn-server** is a ready-to-run **OpenVPN 2.7 server in a Docker container**. It brings EasyRSA certificate management,
+optional **two-factor authentication (2FA)** and a web interface ([openvpn-ui](https://github.com/dubey-omprakash/openvpn-ui)) for
+creating, renewing and revoking user certificates. The images are published on GitHub Container Registry, so a new server needs only
+`git`, Docker and a few edited settings. Good for a small company, a lab or a personal VPN.
 
 [![latest release](https://img.shields.io/github/v/release/dubey-omprakash/openvpn-server?label=release&style=flat-square)](https://github.com/dubey-omprakash/openvpn-server/releases/latest)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-green?style=flat-square)](LICENSE)
+[![container image](https://img.shields.io/badge/image-ghcr.io-blue?style=flat-square&logo=docker&logoColor=white)](https://github.com/dubey-omprakash/openvpn-server/pkgs/container/openvpn-server)
 
-Based on [d3vilh/openvpn-server](https://github.com/d3vilh/openvpn-server) (MIT licence). See [CHANGELOG.md](CHANGELOG.md) for what changed, and `LICENSE` and `NOTICE` for the licence terms.
+**Quick links:** [What you need](#what-you-need) · [Decide your values](#1-decide-your-values-before-the-first-start) ·
+[Install](#2-install) · [Upgrading](#upgrading) · [Backup](#backup) · [Troubleshooting](#troubleshooting) ·
+[Changelog](CHANGELOG.md) · [Web interface (openvpn-ui)](https://github.com/dubey-omprakash/openvpn-ui)
+
+Based on [d3vilh/openvpn-server](https://github.com/d3vilh/openvpn-server) (MIT licence). See `LICENSE` and `NOTICE` for the licence terms.
 
 > This is a hobby project maintained in spare time, without warranty. Test every change on a non-production machine first.
 
@@ -147,6 +156,27 @@ docker exec openvpn bash /opt/app/bin/revoke.sh <name>                          
 docker exec openvpn bash /opt/app/bin/rmcert.sh <name>                             # delete
 docker restart openvpn                                                             # restart the server
 ```
+
+## Frequently asked questions
+
+**How do I run an OpenVPN server in Docker with a web interface?**
+Follow [Install](#2-install): clone this repository, set your values in `config/easy-rsa.vars` and `.env`, and run `docker compose up -d`.
+The compose file starts the server and the web interface together.
+
+**Which OpenVPN version does it run?**
+OpenVPN 2.7, on Alpine Linux.
+
+**Can users sign in with a password and a one-time code (2FA)?**
+Yes. Turn on the 2FA mode in the web interface under *Configuration → OpenVPN Server*; each user then scans a QR code with an authenticator app.
+
+**Where are the container images?**
+`ghcr.io/dubey-omprakash/openvpn-server` and `ghcr.io/dubey-omprakash/openvpn-ui` on GitHub Container Registry. The version to run is set in `.env`.
+
+**Can I run the server without the web interface?**
+Yes, use `docker-compose-no-ui.yml`; certificates are then managed from the command line (see [Command line](#command-line)).
+
+**How do I upgrade or back up?**
+See [Upgrading](#upgrading) and [Backup](#backup).
 
 ## Troubleshooting
 
