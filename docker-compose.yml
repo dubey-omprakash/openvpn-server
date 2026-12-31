@@ -1,21 +1,17 @@
----
-version: "3.5"
-
+# OpenVPN server + OpenVPN UI. Values come from the file ".env" (copy .env.example first).
 services:
     openvpn:
        container_name: openvpn
-       # If you want to build your own image with docker-compose, uncomment the next line, comment the "image:" line and run "docker-compose build" following by "docker-compose up -d"
-       # build: .
-       image: local/openvpn-server:1.0.0   # build it first with ./build-image.sh
+       image: ghcr.io/dubey-omprakash/openvpn-server:${SERVER_VERSION:?set SERVER_VERSION in .env}
        privileged: true
-       ports: 
-          - "1194:1194/udp"   # openvpn UDP port
-         # - "1194:1194/tcp"   # openvpn TCP port
-         # - "2080:2080/tcp"  # management port. uncomment if you would like to share it with the host
+       ports:
+          - "1194:1194/udp"   # OpenVPN. Open this port to the internet in your firewall / security group.
+         # - "1194:1194/tcp"   # OpenVPN over TCP
+         # - "2080:2080/tcp"   # management port; leave it unpublished unless you need it
        environment:
-           TRUST_SUB: "10.0.70.0/24"
-           GUEST_SUB: "10.0.71.0/24"  
-           HOME_SUB: "192.168.88.0/24"
+           TRUST_SUB: "${TRUST_SUB:-10.0.70.0/24}"
+           GUEST_SUB: "${GUEST_SUB:-10.0.71.0/24}"
+           HOME_SUB: "${HOME_SUB:-192.168.88.0/24}"
        volumes:
            - ./pki:/etc/openvpn/pki
            - ./clients:/etc/openvpn/clients
@@ -33,13 +29,14 @@ services:
 
     openvpn-ui:
        container_name: openvpn-ui
-       image: local/openvpn-ui:1.3.1   # build it from https://github.com/dubey-omprakash/openvpn-ui
+       image: ghcr.io/dubey-omprakash/openvpn-ui:${UI_VERSION:?set UI_VERSION in .env}
        environment:
-           - OPENVPN_ADMIN_USERNAME=admin
-           - OPENVPN_ADMIN_PASSWORD=gagaZush
+           - OPENVPN_ADMIN_USERNAME=${OPENVPN_ADMIN_USERNAME:-admin}
+           - OPENVPN_ADMIN_PASSWORD=${OPENVPN_ADMIN_PASSWORD:?set OPENVPN_ADMIN_PASSWORD in .env}
+           - OPENVPN_UI_SECRET_KEY=${OPENVPN_UI_SECRET_KEY:?set OPENVPN_UI_SECRET_KEY in .env}
        privileged: true
        ports:
-           - "8080:8080/tcp"
+           - "8080:8080/tcp"   # web interface. Allow it only from your admin network.
        volumes:
            - ./:/etc/openvpn
            - ./db:/opt/openvpn-ui/db

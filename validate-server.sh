@@ -19,7 +19,8 @@ grep -q '"openvpn~=2.7"' Dockerfile && ok "openvpn held to the 2.7 series" || ba
 ver=$(grep -E '^LABEL version=' Dockerfile | cut -d'"' -f2)
 [ -n "$ver" ] && ok "image version $ver" || bad "LABEL version missing"
 grep -q "^## \[$ver\]" CHANGELOG.md && ok "CHANGELOG has an entry for $ver" || bad "CHANGELOG.md has no section for $ver"
-grep -q "local/openvpn-server:$ver" docker-compose.yml && ok "docker-compose.yml uses local/openvpn-server:$ver" || bad "docker-compose.yml image tag does not match $ver"
+grep -q "^SERVER_VERSION=$ver\$" .env.example && ok ".env.example SERVER_VERSION is $ver" || bad ".env.example SERVER_VERSION does not match $ver"
+grep -q 'ghcr.io/dubey-omprakash/openvpn-server:\${SERVER_VERSION' docker-compose.yml && ok "docker-compose.yml uses the published server image" || bad "docker-compose.yml must use ghcr.io/dubey-omprakash/openvpn-server:\${SERVER_VERSION}"
 
 echo "Compose files"
 for f in docker-compose.yml docker-compose-no-ui.yml; do
@@ -31,6 +32,11 @@ echo "Repository hygiene"
 [ -f LICENSE ] && [ -f NOTICE ] && ok "LICENSE and NOTICE present" || bad "LICENSE or NOTICE missing"
 [ ! -e .github/FUNDING.yml ] && ok "no upstream funding file" || bad ".github/FUNDING.yml still present"
 grep -rn --include='*.md' --include='*.yml' --include='*.sh' -i 'buymeacoffee\|patreon' . 2>/dev/null | grep -v validate-server.sh | grep -q . && bad "donation links found" || ok "no donation links"
+
+grep -q '^\.env$' .gitignore && ok ".env is ignored by git" || bad ".env must be listed in .gitignore"
+[ -f .env.example ] && ok ".env.example present" || bad ".env.example missing"
+grep -rIn --exclude-dir=.git --exclude=validate-server.sh -E 'gagaZush|d3vilh/openvpn-(ui|server):|hub\.docker\.com' . 2>/dev/null | grep -q . && bad "default password or upstream image reference found" || ok "no default password or upstream image references"
+grep -q 'OPENVPN_ADMIN_PASSWORD=\${OPENVPN_ADMIN_PASSWORD:?' docker-compose.yml && ok "admin password is required, no default" || bad "admin password must be required in docker-compose.yml"
 
 echo
 [ $fail -eq 0 ] && echo "ALL CHECKS PASSED" || { echo "CHECKS FAILED"; exit 1; }
